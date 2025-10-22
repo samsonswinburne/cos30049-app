@@ -27,10 +27,6 @@ def get_capital_coefficient(body, subject):
     len(re.findall(r'[A-Z]', body + subject)) / len(re.findall(r'[a-zA-Z]]', subject + body))
 
 
-def get_email_length(body):
-    return len(body)
-
-
 def get_whitespace_coefficient(body):
     len(re.findall(r'\S', body)) / len(body)
 
@@ -68,7 +64,7 @@ def get_links(body):
 def get_domain_matches(urls, email):
     if len(urls) == 0:
         return 0
-    return any(email in link for link in links)
+    return any(email in link for link in urls)
 
 currency_symbols = [
     '$', '€', '£'
