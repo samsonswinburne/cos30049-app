@@ -17,10 +17,16 @@ def scale(input_array):
     global scaler
     print(scaler.feature_names_in_)
     return scaler.transform(input_array)
-def predict_label(input_array):
+def predict_label(input_df):
     global model
-    output = model.predict(input_array)
+    output = model.predict(input_df)
     print(output)
+    return int(output[0])
+def predict_probability(input_df):
+    global model
+    output = model.predict_proba(input_df)
+    print(output)
+    return float(output[0][1])
 def initialise():
     initScaler()
     initModel()

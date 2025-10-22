@@ -125,5 +125,9 @@ async def get_api_result(request: SimpleRequest):
     output_scaled = machine_learning_processes.scale(output_as_df)
 
     print(output_scaled)
-    machine_learning_processes.predict_label(output_scaled)
-    return {"message": "hello"}
+
+    label = machine_learning_processes.predict_label(output_scaled)
+    spam_probability = machine_learning_processes.predict_probability(output_scaled)
+    print(label)
+    print(spam_probability)
+    return {"label": label, "spamChance": spam_probability}
