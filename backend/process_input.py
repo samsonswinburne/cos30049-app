@@ -1,17 +1,31 @@
 import re
 
 def get_email_and_name(email_to_process):
-    email_groups = re.findall(r'(?<=<)[\w]+(?=@)', email_to_process)
-    if len(email_groups) != 1:
-        raise ValueError('Email input has incorrect regex matches for email_name')
-    email = email_groups[0]
-    name_groups = re.findall(r'[a-zA-Z]', str.split(email_to_process, "<")[0])
-    print(len(name_groups))
-    if(len(name_groups) == 0):
-        raise ValueError('Email input has incorrect regex matches for name')
+    print("Input:", email_to_process)
 
-    name = name_groups[0]
-    return email, name
+    email_match = re.findall(r"(?<=<).+?(?=>)", email_to_process)
+    print("Email match:", email_match)
+
+    if len(email_match) != 1:
+        raise ValueError("Email input has incorrect regex matches for email")
+
+    full_email = email_match[0]
+
+    local_part = full_email.split("@")[0]
+    email_letters = "".join(re.findall(r"[a-zA-Z]", local_part))
+
+    if len(email_letters) == 0:
+        raise ValueError("Email input has no letters in local part")
+
+
+    name_part = email_to_process.split("<")[0]
+    name_letters = "".join(re.findall(r"[a-zA-Z]", name_part))
+
+    if len(name_letters) == 0:
+        raise ValueError("Email input has no letters in name part")
+
+    return email_letters, name_letters
+
 
 def get_email_in_name(email_name,name):
     count = 0
