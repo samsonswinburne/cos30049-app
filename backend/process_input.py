@@ -30,13 +30,13 @@ def get_email_and_name(email_to_process):
 def get_email_in_name(email_name,name):
     count = 0
     for letter in email_name:
-        if letter in name:
+        if letter.lower() in name.lower():
             count += 1
     return count / len(email_name)
 
 
 def get_non_alphanumeric_punctuation_coefficient(body, subject):
-    return len(re.findall(r'[a-zA-Z0-9\s.-:,?]', body + subject)) / len(re.findall(r'^\S', subject + body))
+    return len(re.findall(r'[a-zA-Z0-9\s.-:,?]', body + subject)) / len(re.findall(r'\S', subject + body))
 
 
 def get_capital_coefficient(body, subject):
