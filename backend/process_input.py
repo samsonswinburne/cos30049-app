@@ -5,9 +5,11 @@ def get_email_and_name(email_to_process):
     if len(email_groups) != 1:
         raise ValueError('Email input has incorrect regex matches for email_name')
     email = email_groups[0]
-    name_groups = re.findall(r'[\w]+(?=<)')
-    if(len(name_groups) != 1):
+    name_groups = re.findall(r'[a-zA-Z]', str.split(email_to_process, "<")[0])
+    print(len(name_groups))
+    if(len(name_groups) == 0):
         raise ValueError('Email input has incorrect regex matches for name')
+
     name = name_groups[0]
     return email, name
 
@@ -24,11 +26,11 @@ def get_non_alphanumeric_punctuation_coefficient(body, subject):
 
 
 def get_capital_coefficient(body, subject):
-    len(re.findall(r'[A-Z]', body + subject)) / len(re.findall(r'[a-zA-Z]]', subject + body))
+    return len(re.findall(r'[A-Z]', (body + subject))) / len(re.findall(r'[a-zA-Z]', (subject + body)))
 
 
 def get_whitespace_coefficient(body):
-    len(re.findall(r'\S', body)) / len(body)
+    return len(re.findall(r'\S', body)) / len(body)
 
 sexual_words = [
 
@@ -59,6 +61,7 @@ def get_sender_domain(email):
 
 def get_links(body):
     urls = re.findall(r'://([A-Za-z0-9.-]+)', body)
+    # need to add ends with .com / .net ect.
     urls = [url.lower() for url in urls]
     return urls
 def get_domain_matches(urls, email):

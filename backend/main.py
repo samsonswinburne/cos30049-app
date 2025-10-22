@@ -1,13 +1,23 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import process_input
+import machine_learning_processes
+import numpy as np
+
 app = FastAPI()
+
+
+@app.on_event("startup")
+def app_startup():
+    print("started")
+    machine_learning_processes.initialise()
 
 
 class SimpleRequest(BaseModel):
     email: str
     body: str
     subject: str
+
 
 class MLInput:
     def __init__(self, urls, non_alphanumeric_punctuation_coefficient, email_in_name, contains_sexual_word,
@@ -24,6 +34,19 @@ class MLInput:
         self.contains_currency = contains_currency
         self.contains_obfuscated_word = contains_obfuscated_word
 
+    def to_array(self):
+        return np.array([[  # 2D array
+            self.urls,
+            self.non_alphanumeric_punctuation_coefficient,
+            self.email_in_name,
+            self.contains_sexual_word,
+            self.capital_coefficient,
+            self.email_length,
+            self.domain_match,
+            self.whitespace_coefficient,
+            self.contains_currency,
+            self.contains_obfuscated_word
+        ]])
 @app.get("/")
 async def root():
     return {"message": "Hello World"}
@@ -37,6 +60,7 @@ async def say_hello(name: str):
 @app.post("/api/simple")
 async def get_api_result(request: SimpleRequest):
     # should probably define own variables for email, subject, body because its a bit of a ceebs writing them out each time
+    print("I was called")
     email_name, name = (
         process_input.get_email_and_name(request.email))
 
@@ -49,6 +73,7 @@ async def get_api_result(request: SimpleRequest):
     capital_coefficient = (
         process_input.get_capital_coefficient(request.body, request.subject))
 
+
     email_length = (
         len(request.body))
 
@@ -58,13 +83,19 @@ async def get_api_result(request: SimpleRequest):
     contains_sexual_word = (
         process_input.get_contains_sexual_word(request.body, request.subject))
 
+
     links = (
         process_input.get_links(request.body))
 
-    urls = len(links)
+    if links == 0:
+        urls = 0
+    else:
+        urls = len(links)
+    print("CAPITAL COEFFIECN")
+    print(process_input.get_capital_coefficient(request.body, request.subject))
 
     domain_matches = (
-        process_input.get_domain_matches(urls, request.email))
+        process_input.get_domain_matches(links, request.email))
 
     contains_currency = (
         process_input.get_contains_currency(request.subject, request.body))
@@ -72,9 +103,12 @@ async def get_api_result(request: SimpleRequest):
     contains_obfuscated_word = (
         process_input.get_contains_obfuscated_word(request.subject, request.body))
 
-    x = MLInput(urls, non_alphanumeric_punctuation_coefficient, email_in_name, contains_sexual_word,
+    output_class = MLInput(urls, non_alphanumeric_punctuation_coefficient, email_in_name, contains_sexual_word,
                 capital_coefficient, email_length, domain_matches, whitespace_coefficient,
                 contains_currency, contains_obfuscated_word)
+    print(output_class)
+    print(urls, non_alphanumeric_punctuation_coefficient, email_in_name, contains_sexual_word, capital_coefficient, email_length, domain_matches, whitespace_coefficient, contains_currency, contains_obfuscated_word)
 
-
+    output_as_array = output_class.to_array()
+    output_scaled = machine_learning_processes.scale(output_as_array)
     return {"message": "hello"}
