@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import process_input
 import machine_learning_processes
-import numpy as np
+import pandas as pd
 
 app = FastAPI()
 
@@ -17,7 +17,9 @@ class SimpleRequest(BaseModel):
     email: str
     body: str
     subject: str
-
+feature_names = ['urls', 'non_alphanumeric_punctuation_coefficient', 'email_in_name', 'contains_sexual_word', "capital_coefficient",
+     "email_length", "domain_match", "whitespace_coefficient", "contains_currency",
+     "contains_obfuscated_word"]
 
 class MLInput:
     def __init__(self, urls, non_alphanumeric_punctuation_coefficient, email_in_name, contains_sexual_word,
@@ -34,8 +36,12 @@ class MLInput:
         self.contains_currency = contains_currency
         self.contains_obfuscated_word = contains_obfuscated_word
 
-    def to_array(self):
-        return np.array([[  # 2D array
+    def to_dataframe(self, feature_names):
+        """
+        Convert the object's attributes to a single-row DataFrame
+        with columns named according to feature_names.
+        """
+        data = [[
             self.urls,
             self.non_alphanumeric_punctuation_coefficient,
             self.email_in_name,
@@ -46,7 +52,11 @@ class MLInput:
             self.whitespace_coefficient,
             self.contains_currency,
             self.contains_obfuscated_word
-        ]])
+        ]]
+
+        # Create DataFrame
+        df = pd.DataFrame(data, columns=feature_names)
+        return df
 @app.get("/")
 async def root():
     return {"message": "Hello World"}
@@ -109,6 +119,11 @@ async def get_api_result(request: SimpleRequest):
     print(output_class)
     print(urls, non_alphanumeric_punctuation_coefficient, email_in_name, contains_sexual_word, capital_coefficient, email_length, domain_matches, whitespace_coefficient, contains_currency, contains_obfuscated_word)
 
-    output_as_array = output_class.to_array()
-    output_scaled = machine_learning_processes.scale(output_as_array)
+    output_as_df = output_class.to_dataframe(feature_names)
+    print(feature_names)
+    print(output_as_df)
+    output_scaled = machine_learning_processes.scale(output_as_df)
+
+    print(output_scaled)
+    machine_learning_processes.predict_label(output_scaled)
     return {"message": "hello"}
