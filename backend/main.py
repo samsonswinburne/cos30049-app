@@ -3,9 +3,24 @@ from pydantic import BaseModel
 import process_input
 import machine_learning_processes
 import pandas as pd
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
+# Development: explicitly allow local frontend origins (don't use "*" with allow_credentials=True)
+origins = [
+    "http://127.0.0.1:8001",   # backend origin if serving frontend from API host
+    "http://127.0.0.1:5500",   # frontend static server origin
+    "http://localhost:5500"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.on_event("startup")
 def app_startup():

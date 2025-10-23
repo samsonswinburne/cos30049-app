@@ -1,3 +1,6 @@
+<!-- #python -m http.server 5500
+# then open http://127.0.0.1:5500 -->
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -85,9 +88,8 @@
     const probText = document.getElementById('prob-text');
     const rawEl = document.getElementById('raw');
 
-    // If the page is opened via file://, use an explicit localhost API base.
-    // When served from the same origin this will be an empty string so fetch uses relative path.
-    const API_BASE = (location.protocol === 'file:') ? 'http://127.0.0.1:8000' : '';
+    // Always use local backend during development:
+    const API_BASE = 'http://127.0.0.1:8001'; // backend origin only
 
     function setLoading(loading){
       if(loading){
