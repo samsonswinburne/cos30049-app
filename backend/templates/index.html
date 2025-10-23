@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Spam / Malware Classifier</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>Spam & Malware Detection</h1>
+    <p class="subtitle">Quick test UI for your backend model</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Classify a message</h2>
+      <label for="message">Message text</label>
+      <textarea id="message" rows="6" placeholder="Paste SMS / message here"></textarea>
+      <div class="row">
+        <button id="predictBtn" class="btn">Predict</button>
+        <button id="clearBtn" class="btn alt">Clear</button>
+      </div>
+      <div id="result" class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card small">
+      <h3>API / Health</h3>
+      <button id="healthBtn" class="btn small">Check Health</button>
+      <div id="health" class="result small" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <small>Served by backend</small>
+  </footer>
+
+  <script>
+  async function postPredict(text) {
+    const payload = { message: text };
+    const res = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('Request failed: ' + res.status);
+    return res.json();
+  }
+
+  document.getElementById('predictBtn').addEventListener('click', async () => {
+    const msg = document.getElementById('message').value.trim();
+    const out = document.getElementById('result');
+    if (!msg) { out.textContent = 'Enter a message to classify.'; return; }
+    out.textContent = 'Predicting...';
+    try {
+      const data = await postPredict(msg);
+      // expected response shape: { label: 'spam' | 'ham' | 'malicious', score: 0.92 }
+      out.innerHTML = '<strong>Result:</strong> ' + (data.label ?? JSON.stringify(data));
+      if (data.score !== undefined) out.innerHTML += ' <small>(score: ' + Number(data.score).toFixed(3) + ')</small>';
+    } catch (err) {
+      out.textContent = 'Error: ' + err.message;
+    }
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    document.getElementById('message').value = '';
+    document.getElementById('result').textContent = '';
+  });
+
+  document.getElementById('healthBtn').addEventListener('click', async () => {
+    const el = document.getElementById('health');
+    el.textContent = 'Checking...';
+    try {
+      const res = await fetch('/health');
+      const json = await res.json();
+      el.textContent = JSON.stringify(json);
+    } catch (e) {
+      el.textContent = 'Error';
+    }
+  });
+  </script>
+</body>
+</html>
