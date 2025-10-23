@@ -1,31 +1,28 @@
 import re
+from email.utils import parseaddr
 
-def get_email_and_name(email_to_process):
-    print("Input:", email_to_process)
+_EMAIL_SIMPLE_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 
-    email_match = re.findall(r"(?<=<).+?(?=>)", email_to_process)
-    print("Email match:", email_match)
+def get_email_and_name(email_input: str):
+    """
+    Accepts either 'alice@example.com' or 'Alice <alice@example.com>'.
+    Returns (email_address, name) where name may be '' if not present.
+    Raises ValueError if no valid email found.
+    """
+    if not isinstance(email_input, str):
+        raise ValueError("Email input must be a string")
 
-    if len(email_match) != 1:
-        raise ValueError("Email input has incorrect regex matches for email")
-
-    full_email = email_match[0]
-
-    local_part = full_email.split("@")[0]
-    email_letters = "".join(re.findall(r"[a-zA-Z]", local_part))
-
-    if len(email_letters) == 0:
-        raise ValueError("Email input has no letters in local part")
-
-
-    name_part = email_to_process.split("<")[0]
-    name_letters = "".join(re.findall(r"[a-zA-Z]", name_part))
-
-    if len(name_letters) == 0:
-        raise ValueError("Email input has no letters in name part")
-
-    return email_letters, name_letters
-
+    # parseaddr handles both plain and "Name <addr>" formats
+    name, addr = parseaddr(email_input)
+    addr = (addr or '').strip()
+    # fallback: maybe the input was quoted JSON fragment like '"email": "alice@example.com",'
+    if not addr:
+        candidate = email_input.strip().strip('"').strip(",")
+        if _EMAIL_SIMPLE_RE.match(candidate):
+            return candidate, ''
+    if not _EMAIL_SIMPLE_RE.match(addr):
+        raise ValueError("Email input has incorrect format for email")
+    return addr, (name or '').strip()
 
 def get_email_in_name(email_name,name):
     count = 0

@@ -1,9 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-import process_input
-import machine_learning_processes
-import pandas as pd
 from fastapi.middleware.cors import CORSMiddleware
+import pandas as pd   # <--- add this import
+
+# Local package modules — use relative imports so Python finds them when running backend.main
+from . import process_input, machine_learning_processes, models
 
 app = FastAPI()
 
@@ -84,10 +85,11 @@ async def say_hello(name: str):
 
 @app.post("/api/simple")
 async def get_api_result(request: SimpleRequest):
-    # should probably define own variables for email, subject, body because its a bit of a ceebs writing them out each time
-    print("I was called")
-    email_name, name = (
-        process_input.get_email_and_name(request.email))
+    # validate email parsing and return 400 instead of letting a 500 bubble up
+    try:
+        email_name, name = process_input.get_email_and_name(request.email)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
     email_in_name = (
         process_input.get_email_in_name(email_name, name))

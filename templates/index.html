@@ -27,13 +27,13 @@
 
         <form id="test-form">
           <label for="email">From (email)</label>
-          <input id="email" name="email" type="email" placeholder="alice@example.com" required>
+          <input id="email" name="email" type="text" placeholder="alice@example.com" required>
 
           <label for="subject" style="margin-top:12px">Subject</label>
           <input id="subject" name="subject" type="text" placeholder="Special offer inside..." required>
 
           <label for="body" style="margin-top:12px">Body</label>
-          <textarea id="body" name="body" placeholder="Write or paste the email body here..." required></textarea>
+          <textarea id="body" name="body" type="text" placeholder="Write or paste the email body here..." required></textarea>
 
           <div class="row actions">
             <button id="send-btn" type="submit">Classify</button>
@@ -111,18 +111,22 @@
       probText.textContent = '—';
       rawEl.textContent = '';
       statusEl.textContent = 'Cleared';
+
+      
+      
     });
 
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const email = form.email.value.trim();
-      const subject = form.subject.value.trim();
       const body = form.body.value.trim();
+      const subject = form.subject.value.trim();
+    
 
-      if(!email || !subject || !body){
-        statusEl.textContent = 'Please fill all fields';
-        return;
-      }
+      // if(!email || !subject || !body){
+      //   statusEl.textContent = 'Please fill all fields';
+      //   return;
+      // }
 
       setLoading(true);
       rawEl.textContent = '';
@@ -135,7 +139,7 @@
         const res = await fetch(API_BASE + '/api/simple', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({email, subject, body})
+          body: JSON.stringify({ email, body, subject })
         });
 
         if(!res.ok){
