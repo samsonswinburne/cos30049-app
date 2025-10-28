@@ -34,6 +34,7 @@ export default function GetSimple(props) {
         const data = await response.json();
         console.log(data);
         props.setData(data);
+        props.setState(1);
     }
 
     return (
