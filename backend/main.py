@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import pandas as pd   # <--- add this import
 
 # Local package modules — use relative imports so Python finds them when running backend.main
-from . import process_input, machine_learning_processes, models
+import process_input, machine_learning_processes, models
 
 app = FastAPI()
 
@@ -12,7 +12,8 @@ app = FastAPI()
 origins = [
     "http://127.0.0.1:8001",   # backend origin if serving frontend from API host
     "http://127.0.0.1:5500",   # frontend static server origin
-    "http://localhost:5500"
+    "http://localhost:5500",
+    "*" # for testing purposes all origins are allowed for now
 ]
 
 app.add_middleware(

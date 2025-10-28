@@ -1,6 +1,5 @@
 import joblib
 from pathlib import Path
-from . import models
 import sklearn.preprocessing
 from sklearn.ensemble import RandomForestClassifier
 
