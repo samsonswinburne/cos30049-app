@@ -8,7 +8,7 @@ import ViewResult from "@/app/components/ViewResult";
 // state 2 = data view page
 // state 3 = maybe data list page
 export default function Home() {
-    const [data, setData] = useState({"label":0, "spamChance":0});
+    const [data, setData] = useState(null);
     const [state, setState] = useState(0);
 
 
