@@ -24,3 +24,7 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.btn-primary {
+    @apply bg-white rounded-sm text-black w-2/4 justify-self-center hover:bg-gray-400 transition duration-200 ease-in-out transform;
+}
