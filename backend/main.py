@@ -148,4 +148,17 @@ async def get_api_result(request: SimpleRequest):
     spam_probability = machine_learning_processes.predict_probability(output_scaled)
     print(label)
     print(spam_probability)
-    return {"label": label, "spamChance": spam_probability}
+    return {"label": label, "spamChance": spam_probability, "visualisations": {
+        "features":{
+            "urls": urls,
+            "non_alphanumeric_punctuation_coefficient": non_alphanumeric_punctuation_coefficient,
+            "email_in_name": email_in_name,
+            "contains_sexual_word": contains_sexual_word,
+            "capital_coefficient": capital_coefficient,
+            "email_length": email_length,
+            "domain_matches": domain_matches,
+            "whitespace_coefficient": whitespace_coefficient,
+            "contains_currency": contains_currency,
+            "contains_obfuscated_word": contains_obfuscated_word
+        }
+    }}
