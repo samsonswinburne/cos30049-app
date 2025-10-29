@@ -148,6 +148,9 @@ async def get_api_result(request: SimpleRequest):
     spam_probability = machine_learning_processes.predict_probability(output_scaled)
     print(label)
     print(spam_probability)
+
+    machine_learning_processes.predict_dbscan(output_scaled, label)
+
     return {"label": label, "spamChance": spam_probability, "visualisations": {
         "features":{
             "urls": urls,
