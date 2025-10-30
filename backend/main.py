@@ -148,6 +148,9 @@ async def get_api_result(request: SimpleRequest):
     spam_probability = machine_learning_processes.predict_probability(output_scaled)
     print(label)
     print(spam_probability)
+
+    cluster_json = machine_learning_processes.predict_dbscan(output_scaled, label)
+
     return {"label": label, "spamChance": spam_probability, "visualisations": {
         "features":{
             "urls": urls,
@@ -160,5 +163,6 @@ async def get_api_result(request: SimpleRequest):
             "whitespace_coefficient": whitespace_coefficient,
             "contains_currency": contains_currency,
             "contains_obfuscated_word": contains_obfuscated_word
-        }
+        },
+        "mini_clusters": cluster_json
     }}
