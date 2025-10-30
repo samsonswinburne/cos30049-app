@@ -80,11 +80,14 @@ def predict_dbscan(input_array, label):
     pca = PCA(n_components=2)
     X_pca = pca.fit_transform(X_train)
 
+    input_point = X_pca[len(X_train) - 1]
+    distances = np.linalg.norm(X_pca - input_point, axis=1)
+    closest_index = np.argmin(distances)
 
     highlight_point = {
-        "x": float(X_pca[len(X_train) - 1, 0]),
-        "y": float(X_pca[len(X_train) - 1, 1]),
-        "cluster_id": int(dbscan.labels_[-1])
+        "x": float(input_point[0]),
+        "y": float(input_point[1]),
+        "cluster_id": int(dbscan.labels_[closest_index])
     }
     cluster_data = []
     sorted_clusters = sorted(set(clusters))
