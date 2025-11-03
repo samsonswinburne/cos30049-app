@@ -5,10 +5,9 @@ export default function ViewResult(props) {
     return(
         <>
             <div>
-                <p>This email is {props.data["label"] ? "spam" : "unlikely to be spam"}</p>
+                <p>This email is {props.data["label"] ? "likey to be spam" : "unlikely to be spam"}</p>
 
                 <p>{props.data["spamChance"] * 100}% Chance of spam</p>
-                <p>{JSON.stringify(props.data["visualisations"]["features"])}</p>
 
                 <DBScanGraph data={props.data["visualisations"]["mini_clusters"]}/>
                 <SpamPercentagePie spamChance={props.data["spamChance"]}/>
