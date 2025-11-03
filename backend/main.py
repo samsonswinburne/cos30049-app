@@ -30,10 +30,11 @@ def app_startup():
     machine_learning_processes.initialise()
 
 
-class SimpleRequest(BaseModel):
+class GetSpamChanceRequest(BaseModel):
     email: str
     body: str
     subject: str
+    advanced: int
 feature_names = ['urls', 'non_alphanumeric_punctuation_coefficient', 'email_in_name', 'contains_sexual_word', "capital_coefficient",
      "email_length", "domain_match", "whitespace_coefficient", "contains_currency",
      "contains_obfuscated_word"]
@@ -84,8 +85,9 @@ async def say_hello(name: str):
     return {"message": f"Hello {name}"}
 
 
-@app.post("/api/simple")
-async def get_api_result(request: SimpleRequest):
+
+@app.post("/api/getPrediction")
+async def get_api_result(request: GetSpamChanceRequest):
     # validate email parsing and return 400 instead of letting a 500 bubble up
     try:
         email_name, name = process_input.get_email_and_name(request.email)
@@ -151,18 +153,21 @@ async def get_api_result(request: SimpleRequest):
 
     cluster_json = machine_learning_processes.predict_dbscan(output_scaled, label)
 
-    return {"label": label, "spamChance": spam_probability, "visualisations": {
-        "features":{
-            "urls": urls,
-            "non_alphanumeric_punctuation_coefficient": non_alphanumeric_punctuation_coefficient,
-            "email_in_name": email_in_name,
-            "contains_sexual_word": contains_sexual_word,
-            "capital_coefficient": capital_coefficient,
-            "email_length": email_length,
-            "domain_matches": domain_matches,
-            "whitespace_coefficient": whitespace_coefficient,
-            "contains_currency": contains_currency,
-            "contains_obfuscated_word": contains_obfuscated_word
-        },
-        "mini_clusters": cluster_json
-    }}
+    if request.advanced == 1:
+        return {"label": label, "spamChance": spam_probability, "visualisations": {
+            "features":{
+                "urls": urls,
+                "non_alphanumeric_punctuation_coefficient": non_alphanumeric_punctuation_coefficient,
+                "email_in_name": email_in_name,
+                "contains_sexual_word": contains_sexual_word,
+                "capital_coefficient": capital_coefficient,
+                "email_length": email_length,
+                "domain_matches": domain_matches,
+                "whitespace_coefficient": whitespace_coefficient,
+                "contains_currency": contains_currency,
+                "contains_obfuscated_word": contains_obfuscated_word
+            },
+            "mini_clusters": cluster_json
+        }}
+    else:
+        return {"label": label, "spamChance": spam_probability}

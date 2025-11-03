@@ -65,6 +65,9 @@ def predict_dbscan(input_array, label):
     global X,y, cluster_info
 
     input_array = np.delete(input_array,  [9, 6], axis=1)
+
+
+
     input_df = pd.DataFrame(input_array, columns = X.columns)
     input_df = input_df.astype(float)
 
@@ -84,11 +87,6 @@ def predict_dbscan(input_array, label):
     distances = np.linalg.norm(X_pca - input_point, axis=1)
     closest_index = np.argmin(distances)
 
-    highlight_point = {
-        "x": float(input_point[0]),
-        "y": float(input_point[1]),
-        "cluster_id": int(dbscan.labels_[closest_index])
-    }
     cluster_data = []
     sorted_clusters = sorted(set(clusters))
 
@@ -127,5 +125,6 @@ def predict_dbscan(input_array, label):
             "points": points_list
         })
 
-    output_json = {"clusters": cluster_data, "highlighted": highlight_point}
+    output_json = {"clusters": cluster_data}
     return output_json
+

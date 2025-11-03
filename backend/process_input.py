@@ -25,15 +25,25 @@ def get_email_and_name(email_input: str):
     return addr, (name or '').strip()
 
 def get_email_in_name(email_name,name):
-    count = 0
-    for letter in email_name:
-        if letter.lower() in name.lower():
-            count += 1
-    return count / len(email_name)
+    print("NEGIN")
+    print(re.findall("[a-zA-Z]", email_name))
+    print(re.findall("[a-zA-Z]", name))
+
+    email_processed = "".join(re.findall("[a-zA-Z]", email_name.split("@")[0].lower()))
+    name_processed = "".join(re.findall("[a-zA-Z]", name.lower()))
+
+    print(name_processed)
+    print(email_processed)
+
+    name_set = set(name_processed)
+    email_set = set(email_processed)
+
+    common = name_set & email_set
+    return len(common) / len(email_set) if len(email_set) > 0 else 0
 
 
 def get_non_alphanumeric_punctuation_coefficient(body, subject):
-    return len(re.findall(r'[a-zA-Z0-9\s.-:,?]', body + subject)) / len(re.findall(r'\S', subject + body))
+    return len(re.findall(r'[a-zA-Z0-9.-:,?]', body + subject)) / len(re.findall(r'\S', subject + body))
 
 
 def get_capital_coefficient(body, subject):
