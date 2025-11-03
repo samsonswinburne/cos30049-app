@@ -13,7 +13,7 @@ const emailPattern = /\b[A-Z0-9._%+\-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 
 
 
-export default function GetSimple(props) {
+export default function GetSpamChance(props) {
 
     const [email, setEmail] = useState("");
     const [name, setName] = useState("");
@@ -21,15 +21,12 @@ export default function GetSimple(props) {
     const [body, setBody] = useState("");
 
     const submitEmail = async () => {
-        console.log("I WAS CALLED")
-        let myEmail = name + "<" + email +  ">";
-        console.log("CALLED")
-        console.log("EMAIL")
+        let myEmail = name + " <" + email +  ">";
 
-        const response = await fetch("http://localhost:8000/api/simple", {
+        const response = await fetch("http://localhost:8000/api/getPrediction", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({email: email, body: body, subject: subject})
+            body: JSON.stringify({email: myEmail, body: body, subject: subject, advanced: 1})
         })
         const data = await response.json();
         console.log(data);
