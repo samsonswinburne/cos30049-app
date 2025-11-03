@@ -36,13 +36,17 @@ export default function GetSpamChance(props) {
 
     return (
         <>
+            <h1 className="text-center pt-1">Check an email for spam!</h1>
             <div className="grid grid-cols-1 gap-y-5 mt-1">
                 <input onChange={(e)=>setEmail(e.target.value)} value={email} placeholder={emailPlaceholder} className="btn-primary" />
                 <input onChange={(e)=>setName(e.target.value)} value={name} placeholder={namePlaceholder} className="btn-primary"/>
                 <input onChange={(e)=>setSubject(e.target.value)} value={subject} placeholder={subjectPlaceholder} className="btn-primary"/>
                 <input onChange={(e)=>setBody(e.target.value)} value={body} placeholder={bodyPlaceholder} className="btn-primary"/>
             </div>
-            <button onClick={submitEmail}>Submit</button>
+            <div className="w-full flex justify-center gap-y-5 mt-2">
+                <button className="hover:grayscale-50 ease-in-out transition:duration-500" onClick={submitEmail}>Submit</button>
+            </div>
+
 
         </>
     );
