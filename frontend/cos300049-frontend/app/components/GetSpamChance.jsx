@@ -1,7 +1,84 @@
 "use client"
 import {useEffect, useState} from "react";
 import Alert from "@mui/material/Alert";
+import Ajv from "ajv";
 
+
+const ajv = new Ajv({ allErrors: true, strict: false });
+
+const schema = {
+    type: "object",
+    required: ["label", "spamChance", "visualisations"],
+    properties: {
+        label: { type: "number" },
+        spamChance: { type: "number" },
+        visualisations: {
+            type: "object",
+            required: ["features", "mini_clusters"],
+            properties: {
+                features: {
+                    type: "object",
+                    properties: {
+                        urls: { type: "number" },
+                        non_alphanumeric_punctuation_coefficient: { type: "number" },
+                        email_in_name: { type: "number" },
+                        contains_sexual_word: { type: "number" },
+                        capital_coefficient: { type: "number" },
+                        email_length: { type: "number" },
+                        domain_matches: { type: "number" },
+                        whitespace_coefficient: { type: "number" },
+                        contains_currency: { type: "number" },
+                        contains_obfuscated_word: { type: "number" }
+                    },
+                    additionalProperties: false
+                },
+                mini_clusters: {
+                    type: "object",
+                    properties: {
+                        clusters: {
+                            type: "array",
+                            items: {
+                                type: "object",
+                                required: ["clusterId", "avgSpam", "points", "avgUrls", "avgNAPC", "avgEmailInName", "avgContainsSexualWord", "avgCapital", "avgEmailLength", "avgWhitespace", "avgContainsCurrency"],
+                                properties: {
+                                    clusterId: { type: "number" },
+                                    avgSpam: { type: "number" },
+                                    avgUrls: { type: "number" },
+                                    avgNAPC: { type: "number" },
+                                    avgEmailInName: { type: "number" },
+                                    avgContainsSexualWord: { type: "number" },
+                                    avgCapital: { type: "number" },
+                                    avgEmailLength: { type: "number" },
+                                    avgWhitespace: {type: "number" },
+                                    avgContainsCurrency: { type: "number" },
+                                    points: {
+                                        type: "array",
+                                        items: {
+                                            type: "object",
+                                            required: ["x", "y", "spamChance"],
+                                            properties: {
+                                                x: { type: "number" },
+                                                y: { type: "number" },
+                                                spamChance: { type: "number" }
+                                            },
+                                            additionalProperties: false
+                                        }
+                                    }
+                                },
+                                additionalProperties: false
+                            }
+                        },
+                    },
+                    additionalProperties: false
+                }
+            },
+            additionalProperties: false
+        }
+    },
+    additionalProperties: false
+};
+
+const validate = ajv.compile(schema);
 
 
 const emailPlaceholder = "Enter the email of the sender";
@@ -22,7 +99,7 @@ export default function GetSpamChance(props) {
 
     const [emailError, setEmailError] = useState(false);
     const [emptyFields, setEmptyFields] = useState(false);
-
+    const [requestError, setRequestError] = useState(null);
 
     useEffect(() => {
         setEmptyFields(name.trim() !== "" && subject.trim() !== "" && body.trim() !== "");
@@ -30,6 +107,7 @@ export default function GetSpamChance(props) {
         , [name, subject, body]);
     // an email can be sent without a name, subject, body so theoretically those can be blank.
     // we will warn the user that those fields are blank rather than stop them from sending an email like that
+
 
     const submitEmail = async () => {
 
@@ -43,23 +121,41 @@ export default function GetSpamChance(props) {
 
 
         let myEmail = name + " <" + email +  ">";
+        try{
+            const response = await fetch("http://localhost:8000/api/getPrediction", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({email: myEmail, body: body, subject: subject, advanced: 1})
+            })
 
-        const response = await fetch("http://localhost:8000/api/getPrediction", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({email: myEmail, body: body, subject: subject, advanced: 1})
-        })
-        const data = await response.json();
-        console.log(data);
-        props.setData(data);
-        props.setState(2);
+            if(!response.ok){
+                // code error (anything starting with a 4 or 5)
+                throw new Error(`Server error occured: ${response.status}`);
+            }
 
+            const contentType = response.headers.get("content-type");
+            if (!contentType.includes("application/json")){
+                throw new Error("Response doesn't include JSON, a CORS error may have occured")
+            }
+
+            const data = await response.json();
+
+            if(!validate(data)){
+                throw new Error(`Json is invalid`);
+            }
+
+            props.setData(data);
+            props.setState(2);
+        }
+        catch(err){
+            setRequestError(err);
+        }
     }
 
     return (
         <>
             <h1 className="text-center pt-1">Check an email for spam!</h1>
-
+            {requestError && <Alert severity="error" variant="filled">{requestError.message}</Alert>}
             <div className="grid grid-cols-1 gap-y-5 mt-1">
                 <input onChange={(e)=>setEmail(e.target.value)} value={email} placeholder={emailPlaceholder} className="btn-primary" />
                 {emailError && <Alert className=" w-1/2 justify-self-center" severity="warning" variant="filled">Email validation failed. Format should be xxx@xxx.xxx</Alert>}
