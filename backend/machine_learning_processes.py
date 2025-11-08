@@ -38,23 +38,18 @@ def initClusterFiles():
     y = spam_df['avg_spam']
     cluster_info = pd.read_csv("data/cluster_info.csv")
 
-    print(type(y))
-    print(type(X))
 def scale(input_array):
     global scaler
-    print(scaler.feature_names_in_)
     return scaler.transform(input_array)
 
 def predict_label(input_df):
     global model
     output = model.predict(input_df)
-    print(output)
     return int(output[0])
 
 def predict_probability(input_df):
     global model
     output = model.predict_proba(input_df)
-    print(output)
     return float(output[0][1])
 
 def initialise():

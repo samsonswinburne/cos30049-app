@@ -25,15 +25,10 @@ def get_email_and_name(email_input: str):
     return addr, (name or '').strip()
 
 def get_email_in_name(email_name,name):
-    print("NEGIN")
-    print(re.findall("[a-zA-Z]", email_name))
-    print(re.findall("[a-zA-Z]", name))
 
     email_processed = "".join(re.findall("[a-zA-Z]", email_name.split("@")[0].lower()))
     name_processed = "".join(re.findall("[a-zA-Z]", name.lower()))
 
-    print(name_processed)
-    print(email_processed)
 
     name_set = set(name_processed)
     email_set = set(email_processed)
