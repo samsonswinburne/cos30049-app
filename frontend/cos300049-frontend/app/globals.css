@@ -126,6 +126,13 @@ button {
   border-radius: 10px;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    transition: 250ms ease-in-out;
+
+}
+
+button:hover {
+    background: linear-gradient(20deg, var(--accent-2), var(--accent));
+    scale: 105%;
 }
 
 button.secondary {
@@ -210,5 +217,5 @@ footer {
 }
 
 .btn-primary {
-    @apply bg-white rounded-sm text-black w-2/4 justify-self-center hover:bg-gray-400 transition duration-200 ease-in-out transform;
+    @apply bg-white rounded-sm text-black w-2/4 justify-self-center hover:bg-blue-50 transition duration-200 ease-in-out transform;
 }

@@ -161,11 +161,11 @@ export default function GetSpamChance(props) {
                 {emailError && <Alert className=" w-1/2 justify-self-center" severity="warning" variant="filled">Email validation failed. Format should be xxx@xxx.xxx</Alert>}
                 <input onChange={(e)=>setName(e.target.value)} value={name} placeholder={namePlaceholder} className="btn-primary"/>
                 <input onChange={(e)=>setSubject(e.target.value)} value={subject} placeholder={subjectPlaceholder} className="btn-primary"/>
-                <input onChange={(e)=>setBody(e.target.value)} value={body} placeholder={bodyPlaceholder} className="btn-primary"/>
+                <textarea onChange={(e)=>setBody(e.target.value)} value={body} placeholder={bodyPlaceholder} className="btn-primary"/>
                 {!emptyFields && <Alert className=" w-1/2 justify-self-center" severity="warning" variant="filled">There are currently empty input fields</Alert>}
             </div>
             <div className="w-full flex justify-center gap-y-5 mt-2">
-                <button className="hover:grayscale-50 ease-in-out transition:duration-500" type="submit" onClick={submitEmail}>Submit</button>
+                <button type="submit" onClick={submitEmail}>Submit</button>
             </div>
 
 

@@ -7,9 +7,10 @@ export default function ViewResult(props) {
     return(
         <>
             <div>
-                <p>This email is {props.data["label"] ? "likely to be spam" : "unlikely to be spam"}</p>
+                <p className="text-center"> This email is {props.data["label"] ? "likely to be spam" : "unlikely to be spam"}</p>
 
-                <p>{props.data["spamChance"] * 100}% Chance of spam</p>
+                <p className="text-center">{props.data["spamChance"] * 100}% Chance of spam</p>
+
                 <div className="mt-2 mb-4">
                     <Tooltip title="This is the number of links that appear in the email" placement="top" className="max-w-full text-center">
                         <p>Urls: {props.data.visualisations.features.urls}</p>
