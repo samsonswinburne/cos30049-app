@@ -1,7 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
 import {customdata} from "plotly.js/src/plots/attributes";
-import DBScanHeader from "@/app/components/DBScanHeader";
 
 
 
@@ -29,19 +28,17 @@ export default function DBScanGraph({ data }) {
 
 
     return (
-        <>
-            <DBScanHeader clusterData={data.clusters} />
             <Plot
                 data={traces}
                 layout={{
-                    width: 700,
-                    height: 500,
+                    autosize: true,
+                    useResponsive: true,
                     title: "DBSCAN Clusters",
                     xaxis: { title: "Feature X" },
                     yaxis: { title: "Feature Y" },
                 }}
+                useResizeHandler={true}
+                style={{ width: "100%", height: "100%" }}
             />
-        </>
-
     );
 }

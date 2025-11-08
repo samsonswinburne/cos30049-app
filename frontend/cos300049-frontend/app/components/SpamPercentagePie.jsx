@@ -16,18 +16,17 @@ export default function SpamPercentagePie({ spamChance }) {
 
 
     return (
-        <>
-            this is spam percentage pie
             <Plot
                 data={[pieData]}
                 layout={{
-                    width: 700,
-                    height: 700,
+                    autosize: true,
+                    useResponsive: true,
                     title: "Spam Chance",
                     showlegend: true
                 }}
+                useResizeHandler={true}
+                style={{ width: "100%", height: "100%" }}
             />
-        </>
 
     );
 }

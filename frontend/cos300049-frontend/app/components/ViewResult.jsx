@@ -1,6 +1,7 @@
 import DBScanGraph from "@/app/components/DBScanGraph";
 import SpamPercentagePie from "@/app/components/SpamPercentagePie";
 import Tooltip from "@mui/material/Tooltip";
+import DBScanHeader from "@/app/components/DBScanHeader";
 
 export default function ViewResult(props) {
     return(
@@ -41,11 +42,19 @@ export default function ViewResult(props) {
                         <p>Contains obfuscated word: {props.data.visualisations.features.contains_obfuscated_word ? "True" : "False"}</p>
                     </Tooltip>
                 </div>
+                <div>
+                    <DBScanHeader clusterData={props.data.visualisations.mini_clusters.clusters}/>
+                </div>
 
+                <div className="grid grid-cols-1 gap-y-5 mt-2">
+                    <div className="w-[90vw] max-w-full mx-auto aspect-square">
+                        <DBScanGraph data={props.data["visualisations"]["mini_clusters"]} />
+                    </div>
+                    <div className="w-[90vw] max-w-full mx-auto aspect-square">
+                        <SpamPercentagePie spamChance={props.data["spamChance"]} />
+                    </div>
+                </div>
 
-
-                <DBScanGraph data={props.data["visualisations"]["mini_clusters"]}/>
-                <SpamPercentagePie spamChance={props.data["spamChance"]}/>
             </div>
             <button onClick={() => props.setState(0)}/>
         </>

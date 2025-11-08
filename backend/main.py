@@ -13,6 +13,7 @@ origins = [
     "http://127.0.0.1:8001",   # backend origin if serving frontend from API host
     "http://127.0.0.1:5500",   # frontend static server origin
     "http://localhost:5500",
+    "http://localhost:3000"
     "*" # for testing purposes all origins are allowed for now
 ]
 
@@ -26,9 +27,8 @@ app.add_middleware(
 
 @app.on_event("startup")
 def app_startup():
-    print("started")
     machine_learning_processes.initialise()
-
+    print("Application startup successful")
 
 class GetSpamChanceRequest(BaseModel):
     email: str
@@ -121,8 +121,7 @@ async def get_api_result(request: GetSpamChanceRequest):
         urls = 0
     else:
         urls = len(links)
-    print("CAPITAL COEFFIECN")
-    print(process_input.get_capital_coefficient(request.body, request.subject))
+
 
     domain_matches = (
         process_input.get_domain_matches(links, request.email))
@@ -136,20 +135,17 @@ async def get_api_result(request: GetSpamChanceRequest):
     output_class = MLInput(urls, non_alphanumeric_punctuation_coefficient, email_in_name, contains_sexual_word,
                 capital_coefficient, email_length, domain_matches, whitespace_coefficient,
                 contains_currency, contains_obfuscated_word)
-    print(output_class)
-    print(urls, non_alphanumeric_punctuation_coefficient, email_in_name, contains_sexual_word, capital_coefficient, email_length, domain_matches, whitespace_coefficient, contains_currency, contains_obfuscated_word)
+
 
     output_as_df = output_class.to_dataframe(feature_names)
-    print(feature_names)
-    print(output_as_df)
+
     output_scaled = machine_learning_processes.scale(output_as_df)
 
-    print(output_scaled)
+
 
     label = machine_learning_processes.predict_label(output_scaled)
     spam_probability = machine_learning_processes.predict_probability(output_scaled)
-    print(label)
-    print(spam_probability)
+
 
     cluster_json = machine_learning_processes.predict_dbscan(output_scaled, label)
 
