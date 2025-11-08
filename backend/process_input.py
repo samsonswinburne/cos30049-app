@@ -43,14 +43,20 @@ def get_email_in_name(email_name,name):
 
 
 def get_non_alphanumeric_punctuation_coefficient(body, subject):
+    if len(re.findall(r'\S', subject + body)) == 0:
+        return 0
     return len(re.findall(r'[a-zA-Z0-9.-:,?]', body + subject)) / len(re.findall(r'\S', subject + body))
 
 
 def get_capital_coefficient(body, subject):
+    if len(re.findall(r'[a-zA-Z]', (subject + body))) == 0:
+        return 0
     return len(re.findall(r'[A-Z]', (body + subject))) / len(re.findall(r'[a-zA-Z]', (subject + body)))
 
 
 def get_whitespace_coefficient(body):
+    if len(body) == 0:
+        return 0
     return len(re.findall(r'\S', body)) / len(body)
 
 sexual_words = [
