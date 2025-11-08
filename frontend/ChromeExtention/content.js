@@ -15,88 +15,241 @@ function detectProvider() {
 
 function extractEmailGmail() {
   try {
-    // Extract sender
-    const senderElement = document.querySelector('span.go');
-    let sender = '';
+    console.log('[Spam Detector] Extracting Gmail email...');
     
-    if (senderElement) {
-      const emailSpan = senderElement.querySelector('span[email]');
+    // Extract sender
+    let sender = '';
+    let senderName = '';
+    let senderEmail = '';
+    
+    // Method 1: Primary selector for Gmail email view
+    const emailHeader = document.querySelector('span.go');
+    if (emailHeader) {
+      const emailSpan = emailHeader.querySelector('span[email]');
       if (emailSpan) {
-        const email = emailSpan.getAttribute('email');
-        const nameElement = senderElement.querySelector('.gD');
-        const name = nameElement ? nameElement.getAttribute('name') || nameElement.textContent : '';
-        sender = name ? `${name} <${email}>` : email;
+        senderEmail = emailSpan.getAttribute('email') || '';
+        const nameElement = emailHeader.querySelector('.gD');
+        senderName = nameElement ? (nameElement.getAttribute('name') || nameElement.textContent.trim()) : '';
       }
     }
     
-    // Fallback method
-    if (!sender) {
-      const emailAttr = document.querySelector('[email]');
-      sender = emailAttr ? emailAttr.getAttribute('email') : '';
+    // Method 2: Fallback - find any email attribute
+    if (!senderEmail) {
+      const emailElements = document.querySelectorAll('span[email], div[email]');
+      for (const elem of emailElements) {
+        const email = elem.getAttribute('email');
+        if (email && email.includes('@')) {
+          senderEmail = email;
+          break;
+        }
+      }
     }
     
+    // Format sender
+    if (senderEmail) {
+      sender = senderName ? `${senderName} <${senderEmail}>` : senderEmail;
+    }
+    
+    console.log('[Spam Detector] Gmail Sender:', sender);
+    
     // Extract subject
-    const subjectElement = document.querySelector('h2.hP');
-    const subject = subjectElement ? subjectElement.textContent.trim() : '';
+    let subject = '';
+    const subjectElement = document.querySelector('h2.hP') || 
+                          document.querySelector('h2[data-legacy-thread-id]');
+    if (subjectElement) {
+      subject = subjectElement.textContent.trim();
+    }
+    
+    console.log('[Spam Detector] Gmail Subject:', subject);
     
     // Extract body
-    const bodyElement = document.querySelector('div.a3s.aiL');
-    const body = bodyElement ? bodyElement.innerText.trim() : '';
+    let body = '';
+    const bodyElement = document.querySelector('div.a3s.aiL') || 
+                       document.querySelector('div.ii.gt') ||
+                       document.querySelector('[data-message-id] div.a3s');
+    
+    if (bodyElement) {
+      body = bodyElement.innerText.trim();
+    }
+    
+    console.log('[Spam Detector] Gmail Body length:', body.length);
     
     return { sender, subject, body };
   } catch (error) {
-    console.error('Gmail extraction error:', error);
+    console.error('[Spam Detector] Gmail extraction error:', error);
     return { sender: '', subject: '', body: '' };
   }
 }
 
 function extractEmailOutlook() {
   try {
+    console.log('[Spam Detector] Extracting Outlook email...');
+    
     // Extract sender
     let sender = '';
-    const senderElement = document.querySelector('[aria-label*="From"]') || 
-                         document.querySelector('.uGR2T');
+    let senderEmail = '';
+    let senderName = '';
     
-    if (senderElement) {
-      const text = senderElement.textContent || senderElement.innerText;
-      sender = text.replace('From:', '').trim();
+    // Method 1: Find the selected message in the message list
+    // Outlook stores sender info in the message list item with aria-selected="true"
+    const selectedMessage = document.querySelector('[aria-selected="true"][role="option"]') ||
+                           document.querySelector('[aria-selected="true"][role="listitem"]');
+    
+    if (selectedMessage) {
+      console.log('[Spam Detector] Found selected message');
+      
+      // Get sender email from span with title attribute containing @
+      const emailSpan = selectedMessage.querySelector('span[title*="@"]');
+      if (emailSpan) {
+        senderEmail = emailSpan.getAttribute('title') || '';
+        console.log('[Spam Detector] Found sender email in title:', senderEmail);
+      }
+      
+      // Get sender name from aria-label
+      const ariaLabel = selectedMessage.getAttribute('aria-label') || '';
+      if (ariaLabel) {
+        // Sender name is usually the first part before the subject
+        // Format: "Sender Name Subject Line Date Content..."
+        const parts = ariaLabel.split(/(?:Fri|Sat|Sun|Mon|Tue|Wed|Thu)\s+\d{1,2}:\d{2}/);
+        if (parts[0]) {
+          // The sender name is before the date/time
+          // Remove "Unread" if present
+          senderName = parts[0].replace('Unread', '').trim();
+          // Take first 100 chars as sender name (before subject usually)
+          senderName = senderName.substring(0, 100).trim();
+        }
+      }
     }
+    
+    // Method 2: Fallback - search all message items for emails
+    if (!senderEmail) {
+      const allMessages = document.querySelectorAll('[role="option"], [role="listitem"]');
+      for (const message of allMessages) {
+        const emailSpan = message.querySelector('span[title*="@"]');
+        if (emailSpan) {
+          senderEmail = emailSpan.getAttribute('title') || '';
+          if (senderEmail) {
+            console.log('[Spam Detector] Found email via fallback:', senderEmail);
+            break;
+          }
+        }
+      }
+    }
+    
+    // Method 3: Last resort - search all spans with title containing @
+    if (!senderEmail) {
+      const allEmailSpans = document.querySelectorAll('span[title*="@"]');
+      if (allEmailSpans.length > 0) {
+        senderEmail = allEmailSpans[0].getAttribute('title') || '';
+        console.log('[Spam Detector] Found email via span search:', senderEmail);
+      }
+    }
+    
+    // Format sender
+    if (senderEmail) {
+      sender = senderName ? `${senderName} <${senderEmail}>` : senderEmail;
+    }
+    
+    console.log('[Spam Detector] Outlook Sender:', sender);
     
     // Extract subject
     let subject = '';
-    const subjectElement = document.querySelector('[aria-label*="Subject"]') || 
-                          document.querySelector('.rps_b93e');
     
-    if (subjectElement) {
-      subject = (subjectElement.textContent || subjectElement.innerText).replace('Subject:', '').trim();
+    // Method 1: Get all headings and find the one that's not "Inbox"
+    const headings = document.querySelectorAll('[role="heading"], h1, h2, h3');
+    for (const heading of headings) {
+      const text = heading.textContent.trim();
+      // Subject is usually longer than navigation items and not "Inbox"
+      if (text.length > 10 && 
+          text.length < 300 && 
+          text.toLowerCase() !== 'inbox' &&
+          !text.toLowerCase().includes('microsoft') &&
+          !text.toLowerCase().includes('outlook')) {
+        subject = text;
+        console.log('[Spam Detector] Found subject in heading:', subject.substring(0, 50));
+        break;
+      }
     }
     
-    // Extract body
-    let body = '';
-    const bodyElement = document.querySelector('[role="document"]') || 
-                       document.querySelector('.rps_1c62') ||
-                       document.querySelector('[aria-label="Message body"]');
+    // Method 2: Extract from selected message's aria-label if heading method fails
+    if (!subject && selectedMessage) {
+      const ariaLabel = selectedMessage.getAttribute('aria-label') || '';
+      // Subject usually appears after sender and before date
+      // Try to extract it by finding content between sender and date
+      const dateMatch = ariaLabel.match(/(Fri|Sat|Sun|Mon|Tue|Wed|Thu)\s+\d{1,2}:\d{2}/);
+      if (dateMatch) {
+        const beforeDate = ariaLabel.substring(0, dateMatch.index).trim();
+        // Remove sender name (first ~50 chars) to get subject
+        const possibleSubject = beforeDate.substring(50).trim();
+        if (possibleSubject.length > 10 && possibleSubject.length < 300) {
+          subject = possibleSubject;
+        }
+      }
+    }
     
+    console.log('[Spam Detector] Outlook Subject:', subject);
+    
+    // Extract body - This already works from your test!
+    let body = '';
+    
+    // Method 1: role="document" works perfectly based on your test
+    const bodyElement = document.querySelector('[role="document"]');
     if (bodyElement) {
       body = bodyElement.innerText.trim();
+      console.log('[Spam Detector] Body extracted from role=document');
+    }
+    
+    // Fallback: if body is too short, get more content
+    if (!body || body.length < 50) {
+      const allDivs = document.querySelectorAll('div');
+      let longestText = '';
+      
+      for (const div of allDivs) {
+        const text = div.innerText?.trim() || '';
+        if (text.length > longestText.length && text.length > 100) {
+          longestText = text;
+        }
+      }
+      
+      if (longestText.length > body.length) {
+        body = longestText;
+        console.log('[Spam Detector] Body extracted from longest div');
+      }
+    }
+    
+    console.log('[Spam Detector] Outlook Body length:', body.length);
+    
+    // If we have body but no sender, try to extract sender from body
+    if (!sender && body) {
+      const emailMatch = body.match(/From:?\s*([\w\.-]+@[\w\.-]+\.\w+)/i) ||
+                        body.match(/[\w\.-]+@[\w\.-]+\.\w+/);
+      if (emailMatch) {
+        sender = emailMatch[emailMatch.length - 1];
+        console.log('[Spam Detector] Extracted sender from body:', sender);
+      }
     }
     
     return { sender, subject, body };
   } catch (error) {
-    console.error('Outlook extraction error:', error);
+    console.error('[Spam Detector] Outlook extraction error:', error);
     return { sender: '', subject: '', body: '' };
   }
 }
 
 function extractEmailYahoo() {
   try {
+    console.log('[Spam Detector] Extracting Yahoo email...');
+    
     // Extract sender
     let sender = '';
-    const senderElement = document.querySelector('[data-test-id="message-from"]');
+    const senderElement = document.querySelector('[data-test-id="message-from"]') ||
+                         document.querySelector('[data-test-id="sender-contact"]');
     
     if (senderElement) {
       sender = senderElement.textContent.trim();
     }
+    
+    console.log('[Spam Detector] Yahoo Sender:', sender);
     
     // Extract subject
     let subject = '';
@@ -106,6 +259,8 @@ function extractEmailYahoo() {
       subject = subjectElement.textContent.trim();
     }
     
+    console.log('[Spam Detector] Yahoo Subject:', subject);
+    
     // Extract body
     let body = '';
     const bodyElement = document.querySelector('[data-test-id="message-view-body-content"]');
@@ -114,15 +269,18 @@ function extractEmailYahoo() {
       body = bodyElement.innerText.trim();
     }
     
+    console.log('[Spam Detector] Yahoo Body length:', body.length);
+    
     return { sender, subject, body };
   } catch (error) {
-    console.error('Yahoo extraction error:', error);
+    console.error('[Spam Detector] Yahoo extraction error:', error);
     return { sender: '', subject: '', body: '' };
   }
 }
 
 function extractEmail() {
   const provider = detectProvider();
+  console.log('[Spam Detector] Detected provider:', provider);
   
   switch (provider) {
     case EMAIL_PROVIDERS.GMAIL:
@@ -132,6 +290,7 @@ function extractEmail() {
     case EMAIL_PROVIDERS.YAHOO:
       return extractEmailYahoo();
     default:
+      console.log('[Spam Detector] Unsupported email provider');
       return { sender: '', subject: '', body: '' };
   }
 }
@@ -139,19 +298,27 @@ function extractEmail() {
 // Listen for messages from popup
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'extractEmail') {
+    console.log('[Spam Detector] Received extractEmail request');
+    
     const emailData = extractEmail();
+    
+    console.log('[Spam Detector] Extracted data:', {
+      sender: emailData.sender ? 'Found' : 'Missing',
+      subject: emailData.subject ? 'Found' : 'Missing',
+      bodyLength: emailData.body.length
+    });
     
     if (emailData.sender && emailData.body) {
       sendResponse({ 
         success: true, 
         sender: emailData.sender, 
-        subject: emailData.subject, 
+        subject: emailData.subject || '', 
         body: emailData.body 
       });
     } else {
       sendResponse({ 
         success: false, 
-        error: 'Could not extract email data. Make sure an email is open.' 
+        error: 'Could not extract email data. Make sure an email is open and fully loaded.'
       });
     }
     return true;
@@ -169,7 +336,7 @@ function showSpamOverlay(data) {
   const existing = document.getElementById('spam-detector-overlay');
   if (existing) existing.remove();
   
-  const spamChance = parseInt(data.spamChance);
+  const spamChance = Math.round(data.spamChance * 100);
   const isSpam = data.label === 1;
   
   // Create overlay
@@ -236,3 +403,5 @@ function showSpamOverlay(data) {
     setTimeout(() => overlay.remove(), 500);
   });
 }
+
+console.log('[Spam Detector] Content script loaded on:', window.location.hostname);
