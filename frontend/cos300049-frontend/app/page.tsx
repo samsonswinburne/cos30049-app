@@ -20,7 +20,7 @@ export default function Home() {
         {state == 0 && <div className="justify-center text-center flex items-center flex-col gap-5">
             <h1>Machine learning powered spam detection</h1>
             <p>Made by Samson Kemp, Sharjeel Wasim, Alex Phan</p>
-            <p className="border-amber-200 border w-20 text-center hover:cursor-pointer bg-amber-100 text-black" onClick={()=>setState(1)}> Lookup email</p>
+            <button onClick={()=>setState(1)}> Lookup email</button>
         </div>}
         {state == 1 && <GetSpamChance setData={setData} setState={setState}/>}
         {state == 2 && <ViewResult data={data} setState={setState}/>}
