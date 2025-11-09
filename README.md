@@ -2,6 +2,7 @@ A simple machine learning powered spam detection tool.
 Frontend is next.js, backend is fastapi.
 
 Requirements: Python, PIP & NPM
+Using a virtual python environment is recommended to simplify package management
 
 To run the frontend, CD to frontend/cos300049-frontend
 then run npm install to install the dependencies.
