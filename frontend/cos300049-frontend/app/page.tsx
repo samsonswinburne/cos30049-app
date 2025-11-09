@@ -2,6 +2,7 @@
 import GetSpamChance from "@/app/components/GetSpamChance";
 import {useEffect, useState} from "react";
 import ViewResult from "@/app/components/ViewResult";
+import Alert from "@mui/material/Alert";
 
 // state 0 = home page
 // state 1 = data input page
@@ -10,12 +11,50 @@ import ViewResult from "@/app/components/ViewResult";
 export default function Home() {
     const [data, setData] = useState(null);
     const [state, setState] = useState(0);
+    const [healthy, setHealthy] = useState(null);
+    const [healthData, setHealthData] = useState(null);
 
+    const getHealthy = async () => {
+        try {
+            const res = await fetch("http://localhost:8000/health");
+            if (!res.ok) throw new Error("Response not ok");
+
+            const json = await res.json();
+            if (json.hasOwnProperty("healthy")) {
+                setHealthy(json.healthy);
+            }else{
+                // @ts-ignore
+                setHealthy(false);
+            }
+            setHealthData(json);
+        } catch (error) {
+            // @ts-ignore
+            setHealthy(false);
+            setTimeout(getHealthy, 2000);
+        }
+    };
+    useEffect(() => {
+        getHealthy();
+    }, []);
 
   return (
     <>
     <div>
-        {// we will chage the state == 0 and make it a component instead was just trying to give a simple layout}
+        {
+            !healthy && (
+                <Alert variant="filled" severity="error" className="w-1/2 justify-self-center">
+                    {
+                        healthData
+                            ? `Backend unhealthy: Model healthy: ${healthData["model"]}. Scaler healthy: ${healthData["scaler"]}. Cluster Info healthy: ${healthData["cluster_info"]}.`
+                            : "Cannot connect to backend — retrying..."
+                    }
+                </Alert>
+            )
+        }
+        {
+            (healthy && state == 0) && <Alert variant="filled" severity="success" className="w-1/2 justify-self-center">Connected to backend</Alert>
+        }
+        {// we will chage the state == 0 and make it a component instead was just trying to give a simple layout
         }
         {state == 0 && <div className="justify-center text-center flex items-center flex-col gap-5">
             <h1>Machine learning powered spam detection</h1>
