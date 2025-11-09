@@ -1,4 +1,3 @@
-// Email provider detection and extraction
 const EMAIL_PROVIDERS = {
   GMAIL: 'gmail',
   OUTLOOK: 'outlook',
@@ -17,12 +16,10 @@ function extractEmailGmail() {
   try {
     console.log('[Spam Detector] Extracting Gmail email...');
     
-    // Extract sender
     let sender = '';
     let senderName = '';
     let senderEmail = '';
     
-    // Method 1: Primary selector for Gmail email view
     const emailHeader = document.querySelector('span.go');
     if (emailHeader) {
       const emailSpan = emailHeader.querySelector('span[email]');
@@ -33,7 +30,6 @@ function extractEmailGmail() {
       }
     }
     
-    // Method 2: Fallback - find any email attribute
     if (!senderEmail) {
       const emailElements = document.querySelectorAll('span[email], div[email]');
       for (const elem of emailElements) {
@@ -45,14 +41,12 @@ function extractEmailGmail() {
       }
     }
     
-    // Format sender
     if (senderEmail) {
       sender = senderName ? `${senderName} <${senderEmail}>` : senderEmail;
     }
     
     console.log('[Spam Detector] Gmail Sender:', sender);
     
-    // Extract subject
     let subject = '';
     const subjectElement = document.querySelector('h2.hP') || 
                           document.querySelector('h2[data-legacy-thread-id]');
@@ -62,7 +56,6 @@ function extractEmailGmail() {
     
     console.log('[Spam Detector] Gmail Subject:', subject);
     
-    // Extract body
     let body = '';
     const bodyElement = document.querySelector('div.a3s.aiL') || 
                        document.querySelector('div.ii.gt') ||
@@ -240,7 +233,6 @@ function extractEmailYahoo() {
   try {
     console.log('[Spam Detector] Extracting Yahoo email...');
     
-    // Extract sender
     let sender = '';
     const senderElement = document.querySelector('[data-test-id="message-from"]') ||
                          document.querySelector('[data-test-id="sender-contact"]');
@@ -251,7 +243,6 @@ function extractEmailYahoo() {
     
     console.log('[Spam Detector] Yahoo Sender:', sender);
     
-    // Extract subject
     let subject = '';
     const subjectElement = document.querySelector('[data-test-id="message-subject"]');
     
@@ -261,7 +252,6 @@ function extractEmailYahoo() {
     
     console.log('[Spam Detector] Yahoo Subject:', subject);
     
-    // Extract body
     let body = '';
     const bodyElement = document.querySelector('[data-test-id="message-view-body-content"]');
     
@@ -295,7 +285,6 @@ function extractEmail() {
   }
 }
 
-// Listen for messages from popup
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'extractEmail') {
     console.log('[Spam Detector] Received extractEmail request');
@@ -332,19 +321,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 function showSpamOverlay(data) {
-  // Remove existing overlay
   const existing = document.getElementById('spam-detector-overlay');
   if (existing) existing.remove();
   
   const spamChance = Math.round(data.spamChance * 100);
   const isSpam = data.label === 1;
   
-  // Create overlay
   const overlay = document.createElement('div');
   overlay.id = 'spam-detector-overlay';
   overlay.className = 'spam-detector-slide-in';
   
-  // Determine warning level and styling
   let warningIcon, warningText, barColor, buttonClass, buttonText;
   
   if (spamChance >= 70) {
@@ -388,7 +374,6 @@ function showSpamOverlay(data) {
   
   document.body.appendChild(overlay);
   
-  // Auto-hide after duration from config
   const duration = window.SPAM_DETECTOR_CONFIG?.OVERLAY_DURATION || 10000;
   setTimeout(() => {
     overlay.classList.remove('spam-detector-slide-in');
@@ -396,7 +381,6 @@ function showSpamOverlay(data) {
     setTimeout(() => overlay.remove(), 500);
   }, duration);
   
-  // Click to dismiss
   overlay.addEventListener('click', () => {
     overlay.classList.remove('spam-detector-slide-in');
     overlay.classList.add('spam-detector-slide-out');

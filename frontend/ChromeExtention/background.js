@@ -1,8 +1,6 @@
-// Background service worker
 chrome.runtime.onInstalled.addListener(() => {
   console.log('Spam Detector extension installed successfully');
-  
-  // Set default API URL
+
   chrome.storage.local.get(['apiUrl'], (result) => {
     if (!result.apiUrl) {
       chrome.storage.local.set({ 
@@ -12,7 +10,6 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
-// Listen for tab updates to inject content script if needed
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === 'complete' && tab.url) {
     const supportedSites = ['mail.google.com', 'outlook.live.com', 'outlook.office.com', 'mail.yahoo.com'];
@@ -24,7 +21,6 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   }
 });
 
-// Handle extension icon click
 chrome.action.onClicked.addListener((tab) => {
   console.log('Extension icon clicked on tab:', tab.id);
 });

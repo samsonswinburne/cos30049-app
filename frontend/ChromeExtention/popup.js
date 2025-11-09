@@ -2,18 +2,15 @@ document.getElementById('checkButton').addEventListener('click', async () => {
   const button = document.getElementById('checkButton');
   const status = document.getElementById('status');
   
-  // Show loading
   button.disabled = true;
   button.textContent = 'Analyzing...';
   status.style.display = 'none';
   
   try {
-    // Get current tab
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     
     console.log('[Spam Detector Popup] Current tab URL:', tab.url);
     
-    // Check if on email site
     const url = tab.url;
     if (!url.includes('mail.google.com') && !url.includes('outlook') && !url.includes('mail.yahoo.com')) {
       status.textContent = 'Please open Gmail, Outlook, or Yahoo Mail';
@@ -24,7 +21,6 @@ document.getElementById('checkButton').addEventListener('click', async () => {
     
     console.log('[Spam Detector Popup] Sending extractEmail message to content script...');
     
-    // Extract email
     const response = await chrome.tabs.sendMessage(tab.id, { action: 'extractEmail' });
     
     console.log('[Spam Detector Popup] Extract response:', response);
@@ -41,20 +37,17 @@ document.getElementById('checkButton').addEventListener('click', async () => {
       subject: response.subject,
       bodyLength: response.body.length
     });
-    
-    // Call API
-    const apiResponse = await fetch('http://localhost:8000/api/getPrediction', {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify({
-        email: response.sender,
-        subject: response.subject || "",
-        body: response.body,
-        advanced: 0
-      })
+
+    const params = new URLSearchParams({
+      email: response.sender,
+      subject: response.subject || "",
+      body: response.body,
+      advanced: 0
+    });
+
+    const apiResponse = await fetch(`http://localhost:8000/api/prediction?${params.toString()}`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
     });
     
     console.log('[Spam Detector Popup] API response status:', apiResponse.status);
@@ -69,29 +62,25 @@ document.getElementById('checkButton').addEventListener('click', async () => {
     console.log('[Spam Detector Popup] API result:', result);
     
     const spamChance = Math.round(result.spamChance * 100);
-    
-    // Show result in popup with color coding
+
     let statusClass = '';
     let statusIcon = '';
     let statusText = '';
     let displayPercentage = spamChance;
 
     if (spamChance >= 70) {
-      // High spam - RED
       statusClass = 'spam-high';
       statusIcon = '⚠️';
       statusText = 'HIGH SPAM RISK';
     } else if (spamChance >= 40) {
-      // Medium spam - ORANGE
       statusClass = 'spam-medium';
       statusIcon = '⚠️';
       statusText = 'MODERATE RISK';
     } else {
-      // Low spam - GREEN
       statusClass = 'spam-low';
       statusIcon = '✅';
       statusText = 'SAFE EMAIL';
-      displayPercentage = 100 - spamChance; // Show "safe" percentage instead
+      displayPercentage = 100 - spamChance;
     }
 
     status.className = 'status ' + statusClass;
