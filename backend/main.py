@@ -13,7 +13,6 @@ origins = [
     "http://127.0.0.1:8001",   # backend origin if serving frontend from API host
     "http://127.0.0.1:5500",   # frontend static server origin
     "http://localhost:5500",
-    "http://localhost:3000"
     "*" # for testing purposes all origins are allowed for now
 ]
 
@@ -75,14 +74,20 @@ class MLInput:
         # Create DataFrame
         df = pd.DataFrame(data, columns=feature_names)
         return df
-@app.get("/")
+@app.get("/health")
 async def root():
-    return {"message": "Hello World"}
+    modelHealth = machine_learning_processes.checkModelHealth()
+    scalerHealth = machine_learning_processes.checkScalerHealth()
+    cluster_info_health = machine_learning_processes.checkClusterInfoHealth()
+    healthy = all([modelHealth, scalerHealth, cluster_info_health])
 
 
-@app.get("/hello/{name}")
-async def say_hello(name: str):
-    return {"message": f"Hello {name}"}
+    return {
+        "healthy": healthy,
+        "model": modelHealth,
+        "scaler": scalerHealth,
+        "cluster_info": cluster_info_health
+    }
 
 
 

@@ -19,6 +19,24 @@ model = None
 scaler = None
 cluster_info = None
 
+def checkModelHealth():
+    global model
+    if model is None:
+        return False
+    return True
+
+def checkScalerHealth():
+    global scaler
+    if scaler is None:
+        return False
+    return True
+
+def checkClusterInfoHealth():
+    global cluster_info
+    if cluster_info is None:
+        return False
+    return True
+
 def initModel():
     global model
     with open(BASE / "pickles" / "model.pkl", "rb") as file:
