@@ -1,10 +1,10 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query, Depends, Request
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 import pandas as pd   # <--- add this import
 
 # Local package modules — use relative imports so Python finds them when running backend.main
-import process_input, machine_learning_processes, models
+import process_input, machine_learning_processes, models, db_connection
 
 app = FastAPI()
 
@@ -27,6 +27,7 @@ app.add_middleware(
 @app.on_event("startup")
 def app_startup():
     machine_learning_processes.initialise()
+    db_connection.initialise()
     print("Application startup successful")
 
 class GetSpamChanceRequest(BaseModel):
@@ -79,20 +80,57 @@ async def root():
     modelHealth = machine_learning_processes.checkModelHealth()
     scalerHealth = machine_learning_processes.checkScalerHealth()
     cluster_info_health = machine_learning_processes.checkClusterInfoHealth()
-    healthy = all([modelHealth, scalerHealth, cluster_info_health])
+    db_health = db_connection.check_health()
+    healthy = all([modelHealth, scalerHealth, cluster_info_health, db_health])
 
 
     return {
         "healthy": healthy,
         "model": modelHealth,
         "scaler": scalerHealth,
-        "cluster_info": cluster_info_health
+        "cluster_info": cluster_info_health,
+        "db": db_health
     }
 
+@app.get("/api/getpage")
+async def get_page_results(page_number: int):
+    results = db_connection.get_page(page_number)
+    if results == "sql_error":
+        raise HTTPException(status_code=422)
+    return results
+@app.get("/api/getresult")
+async def get_result(result_id: int):
+    results = db_connection.get_result(result_id)
+    return results
+@app.post("/api/saveresult")
+async def save_result(request: Request):
+    try:
+        # Read the raw JSON body as a Python dict
+        data = await request.json()
+        spam_chance = data.get("spamChance")
+        if not spam_chance:
+            raise HTTPException(status_code=422, detail="No spam chance")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid JSON: {e}")
 
 
-@app.post("/api/getPrediction")
-async def get_api_result(request: GetSpamChanceRequest):
+    success = db_connection.insert_result(data, spam_chance)
+    if not success:
+        raise HTTPException(status_code=500, detail="Database error while saving result")
+
+    return {"status": "ok"}
+
+
+def get_spam_chance_params(
+    email: str = Query(...),
+    body: str = Query(...),
+    subject: str = Query(...),
+    advanced: int = Query(...)
+):
+    return GetSpamChanceRequest(email=email, body=body, subject=subject, advanced=advanced)
+
+@app.get("/api/prediction")
+def get_spam_chance(request: GetSpamChanceRequest = Depends(get_spam_chance_params)):
     # validate email parsing and return 400 instead of letting a 500 bubble up
     try:
         email_name, name = process_input.get_email_and_name(request.email)
