@@ -3,6 +3,7 @@ import GetSpamChance from "@/app/components/GetSpamChance";
 import {useEffect, useState} from "react";
 import ViewResult from "@/app/components/ViewResult";
 import Alert from "@mui/material/Alert";
+import ResultsPages from "@/app/components/ResultsPages";
 
 // state 0 = home page
 // state 1 = data input page
@@ -45,7 +46,7 @@ export default function Home() {
                 <Alert variant="filled" severity="error" className="w-1/2 justify-self-center">
                     {
                         healthData
-                            ? `Backend unhealthy: Model healthy: ${healthData["model"]}. Scaler healthy: ${healthData["scaler"]}. Cluster Info healthy: ${healthData["cluster_info"]}.`
+                            ? `Backend unhealthy: Model healthy: ${healthData["model"]}. Scaler healthy: ${healthData["scaler"]}. Cluster Info healthy: ${healthData["cluster_info"]}. DB Healthy: ${healthData["db"]}`
                             : "Cannot connect to backend — retrying..."
                     }
                 </Alert>
@@ -60,10 +61,12 @@ export default function Home() {
             <h1>Machine learning powered spam detection</h1>
             <p>Made by Samson Kemp, Sharjeel Wasim, Alex Phan</p>
             <button onClick={()=>setState(1)}> Lookup email</button>
+            <button onClick={()=>setState(3)}>View Previous Results</button>
         </div>}
         {state == 1 && <GetSpamChance setData={setData} setState={setState}/>}
-        {state == 2 && <ViewResult data={data} setState={setState}/>}
-        {(state > 2 || state < 0) && <p>A state error has occured</p>}
+        {(state == 2 || state == 4 )&& <ViewResult data={data} setState={setState} state={state}/>}
+        {state == 3 &&  <ResultsPages setState = {setState} setData={setData}/> }
+        {(state > 4 || state < 0) && <p>A state error has occured</p>}
     </div>
     </>
   );

@@ -4,6 +4,25 @@ import Tooltip from "@mui/material/Tooltip";
 import DBScanHeader from "@/app/components/DBScanHeader";
 
 export default function ViewResult(props) {
+
+    const saveResults = async() =>{
+        console.log("CALLED")
+        try{
+            const res = await fetch("http://localhost:8000/api/saveresult",
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(props.data)
+                });
+            if(res.status === 200){
+                props.setState(3);
+            }
+
+        }catch(error){
+            console.log(error)
+        }
+    }
+
     return(
         <>
             <div>
@@ -57,7 +76,11 @@ export default function ViewResult(props) {
                 </div>
 
             </div>
-            <button onClick={() => props.setState(0)}/>
+            <div className="flex flex-row w-full gap-x-5 mt-2 gap-y-5 p-5">
+                {props.state === 2 && <button className="grow text-center" onClick={()=>saveResults()}>Save results (publicly)</button>}
+                <button className="grow text-center" onClick={() => props.setState(0)}>Go Back to Main Menu</button>
+            </div>
+
         </>
     );
 }

@@ -4,6 +4,7 @@ import Alert from "@mui/material/Alert";
 import Ajv from "ajv";
 
 
+
 const ajv = new Ajv({ allErrors: true, strict: false });
 
 const schema = {
@@ -110,47 +111,50 @@ export default function GetSpamChance(props) {
 
 
     const submitEmail = async () => {
-
-        if (!emailPattern.test(email)){
+        if (!emailPattern.test(email)) {
             setEmailError(true);
             return;
-        }else{
+        } else {
             setEmailError(false);
         }
 
+        const myEmail = `${name} <${email}>`;
 
+        // Build query parameters
+        const searchParams = new URLSearchParams({
+            email: myEmail,
+            body,
+            subject,
+            advanced: "1"
+        });
 
-        let myEmail = name + " <" + email +  ">";
-        try{
-            const response = await fetch("http://localhost:8000/api/getPrediction", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({email: myEmail, body: body, subject: subject, advanced: 1})
-            })
+        try {
+            const response = await fetch(`http://localhost:8000/api/prediction?${searchParams.toString()}`, {
+                method: "GET",
+                headers: { "Content-Type": "application/json" } // optional for GET
+            });
 
-            if(!response.ok){
-                // code error (anything starting with a 4 or 5)
-                throw new Error(`Server error occured: ${response.status}`);
+            if (!response.ok) {
+                throw new Error(`Server error occurred: ${response.status}`);
             }
 
-            const contentType = response.headers.get("content-type");
-            if (!contentType.includes("application/json")){
-                throw new Error("Response doesn't include JSON, a CORS error may have occured")
+            const contentType = response.headers.get("content-type") || "";
+            if (!contentType.includes("application/json")) {
+                throw new Error("Response doesn't include JSON, a CORS error may have occurred");
             }
 
             const data = await response.json();
 
-            if(!validate(data)){
-                throw new Error(`Json is invalid`);
+            if (!validate(data)) {
+                throw new Error(`JSON is invalid`);
             }
 
             props.setData(data);
             props.setState(2);
-        }
-        catch(err){
+        } catch (err) {
             setRequestError(err);
         }
-    }
+    };
 
     return (
         <>
